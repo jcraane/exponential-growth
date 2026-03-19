@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Bacteria Riddle: Percentages</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --jar-color: #cbd5e1;
+      --bacteria-color: #22c55e;
+      --accent-color: #3b82f6;
+      --graph-line: #ef4444;
+    }
+
+    body {
+      font-family: -apple-system, system-ui, sans-serif;
+      background-color: var(--bg-color);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .layout {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      margin-top: 20px;
+    }
+
+    .jar-container { text-align: center; }
+    .jar-grid { display: flex; gap: 10px; margin-bottom: 20px; }
+    .jar {
+      position: relative;
+      width: 70px; height: 130px;
+      border: 3px solid var(--jar-color);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.05);
+    }
+    .fill {
+      position: absolute; bottom: 0; width: 100%;
+      background-color: var(--bacteria-color);
+      transition: height 0.1s linear;
+    }
+
+    /* Percentage Display */
+    .percent-box {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid var(--bacteria-color);
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      min-width: 200px;
+    }
+    .percent-value {
+      display: block;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--bacteria-color);
+    }
+
+    .graph-container {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      width: 320px;
+    }
+    svg { background: #0f172a; border-left: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8; }
+    .graph-path { fill: none; stroke: var(--graph-line); stroke-width: 3; }
+    .data-point { fill: var(--graph-line); }
+
+    .controls { width: 100%; max-width: 500px; text-align: center; margin-top: 30px; }
+    input[type=range] { width: 100%; margin: 20px 0; cursor: pointer; }
+    .stats { font-size: 1.2rem; color: #94a3b8; margin-bottom: 5px;}
+    .message { color: #cbd5e1; height: 3em; font-weight: 500; font-size: 1.1rem;}
+    button {
+      background: var(--accent-color); color: white; border: none;
+      padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<h1>The Exponential Growth Trap</h1>
+
+<div class="percent-box">
+  <span class="stats">TOTAL CAPACITY FILLED:</span>
+  <span id="percentLabel" class="percent-value">0%</span>
+</div>
+
+<div class="layout">
+  <div class="jar-container">
+    <div class="jar-grid" id="jarGrid">
+      <div class="jar"><div id="fill0" class="fill"></div></div>
+      <div class="jar hidden"><div id="fill1" class="fill"></div></div>
+      <div class="jar hidden"><div id="fill2" class="fill"></div></div>
+      <div class="jar hidden"><div id="fill3" class="fill"></div></div>
+    </div>
+    <div class="stats" style="color:white; font-size: 1.5rem;">Time: <span id="timeLabel">0</span> min</div>
+  </div>
+
+  <div class="graph-container">
+    <div style="font-size: 0.8rem; margin-bottom: 5px; color: #94a3b8;">VISUALIZING THE CURVE</div>
+    <svg id="graph" width="300" height="150" viewBox="0 0 300 150">
+      <path id="curve" class="graph-path" d="M 0 150" />
+      <circle id="marker" class="data-point" cx="0" cy="150" r="5" />
+    </svg>
+    <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #94a3b8;">
+      <span>0m</span><span>30m</span><span>60m</span>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <input type="range" id="timeSlider" min="0" max="60" value="0">
+  <div id="message" class="message">Slide to start the clock.</div>
+  <button id="addJarsBtn">We found 3 more jars!</button>
+</div>
+
+<script>
+  const slider = document.getElementById('timeSlider');
+  const timeLabel = document.getElementById('timeLabel');
+  const percentLabel = document.getElementById('percentLabel');
+  const message = document.getElementById('message');
+  const curve = document.getElementById('curve');
+  const marker = document.getElementById('marker');
+  const btn = document.getElementById('addJarsBtn');
+
+  const jarDivs = document.querySelectorAll('.jar');
+  const fills = [
+    document.getElementById('fill0'),
+    document.getElementById('fill1'),
+    document.getElementById('fill2'),
+    document.getElementById('fill3')
+  ];
+
+  let maxJars = 1;
+
+  btn.onclick = () => {
+    slider.max = 62;
+    maxJars = 4;
+    jarDivs.forEach(j => j.classList.remove('hidden'));
+    btn.classList.add('hidden');
+    updateUI(slider.value);
+  };
+
+  slider.oninput = function() { updateUI(this.value); };
+
+  function updateUI(t) {
+    t = parseInt(t);
+    timeLabel.innerText = t;
+
+    // Math: Bacteria volume relative to 1 jar
+    let volume = Math.pow(2, t - 60);
+
+    // Percentage of current total capacity
+    let percentOfTotal = (volume / maxJars) * 100;
+
+    // Formatting the percentage for display
+    if (percentOfTotal < 0.001 && percentOfTotal > 0) {
+      percentLabel.innerText = "< 0.001%";
+    } else if (percentOfTotal < 1) {
+      percentLabel.innerText = percentOfTotal.toFixed(3) + "%";
+    } else {
+      percentLabel.innerText = percentOfTotal.toFixed(1) + "%";
+    }
+
+    // Update Jars
+    fills.forEach((fill, i) => {
+      let jarFill = Math.min(Math.max(volume - i, 0), 1);
+      fill.style.height = (jarFill * 100) + "%";
+    });
+
+    // Update Graph (Normalizing Y to 1 jar height)
+    let points = "M 0 150";
+    for (let i = 0; i <= t; i++) {
+      let x = (i / 62) * 300;
+      let vol = Math.pow(2, i - 60);
+      let y = 150 - (vol * 150);
+      points += ` L ${x} ${y}`;
+      if (i === t) {
+        marker.setAttribute('cx', x);
+        marker.setAttribute('cy', y);
+      }
+    }
+    curve.setAttribute('d', points);
+
+    // Message Logic
+    if (t === 55) message.innerText = "Minute 55: You still have over 96% of your space left!";
+    else if (t === 59) message.innerText = "Minute 59: Only ONE minute left, and you're at 50%!";
+    else if (t === 60) message.innerText = "Minute 60: Resource exhausted.";
+    else if (t === 61 && maxJars > 1) message.innerText = "Minute 61: Two jars full. Extra space is vanishing.";
+    else if (t === 62 && maxJars > 1) message.innerText = "Minute 62: Four jars full. Space is gone again.";
+    else if (t < 50) message.innerText = "The volume is so low it's almost impossible to measure.";
+    else message.innerText = "The growth is accelerating...";
+  }
+</script>
+</body>
+</html>
