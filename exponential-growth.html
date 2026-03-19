@@ -395,7 +395,7 @@
       <path id="curve" class="graph-path" d="M 0 220"/>
       <circle id="marker" class="data-point" cx="0" cy="220" r="5"/>
     </svg>
-    <div class="graph-labels">
+    <div class="graph-labels" id="graphLabels">
       <span>0 min</span><span>15</span><span>30</span><span>45</span><span>60</span>
     </div>
     <div id="insight" class="insight"></div>
@@ -427,6 +427,7 @@
   const playBtn = document.getElementById('playBtn');
   const insight = document.getElementById('insight');
   const bacteriaLabel = document.getElementById('bacteriaLabel');
+  const graphLabels = document.getElementById('graphLabels');
 
   const jarEls = [
     document.getElementById('jar0'),
@@ -531,6 +532,7 @@
     jarEls.forEach(j => j.classList.remove('hidden'));
     btn.classList.add('hidden');
     buildMilestones();
+    updateGraphLabels();
     updateUI(parseInt(slider.value));
   };
 
@@ -599,10 +601,22 @@
     30: "Halfway through time, only 0.0001% full. Time ≠ progress in exponential systems.",
     50: "At 50 min, the jar is only ~0.1% full. 83% of time gone, almost nothing visible.",
     55: "5 minutes left and >96% of capacity remains. This is why exponentials fool us.",
-    58: "The jar went from 25% to 50% in just ONE minute.",
+    58: "25% full with only 2 minutes left. It took 58 minutes to get here — just 2 more to fill completely.",
     59: "50% full. One minute to go. Could you have predicted this at minute 50?",
     60: "Game over. The last 3 minutes filled 87.5% of all capacity.",
   };
+
+  function updateGraphLabels() {
+    const max = parseInt(slider.max);
+    const step = max / 4;
+    graphLabels.innerHTML = '';
+    for (let i = 0; i <= 4; i++) {
+      const span = document.createElement('span');
+      const val = Math.round(step * i);
+      span.textContent = i === 0 ? val + ' min' : val;
+      graphLabels.appendChild(span);
+    }
+  }
 
   function formatBacteriaCount(n) {
     if (n >= 1e15) return (n / 1e15).toFixed(1) + ' quadrillion';
