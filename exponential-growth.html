@@ -54,7 +54,7 @@
       gap: 40px;
       flex-wrap: wrap;
       justify-content: center;
-      align-items: flex-start;
+      align-items: stretch;
       margin-top: 20px;
     }
 
@@ -68,11 +68,12 @@
       box-shadow: 0 8px 32px rgba(0,0,0,0.3);
     }
 
-    .jar-container { text-align: center; }
-    .jar-grid { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; }
+    .jar-container { text-align: center; display: flex; flex-direction: column; }
+    .jar-grid { display: flex; gap: 10px; margin-bottom: 16px; justify-content: center; flex: 1; align-items: stretch; }
     .jar {
       position: relative;
-      width: 70px; height: 130px;
+      width: 90px; height: 100%;
+      min-height: 130px;
       border: 3px solid var(--jar-color);
       border-top: none;
       border-radius: 0 0 8px 8px;
@@ -149,8 +150,26 @@
     .percent-value.warning { color: var(--warning-color); }
     .percent-value.danger { color: var(--danger-color); }
 
+    .bacteria-count-box {
+      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+    .bacteria-count {
+      display: block;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent-color);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.5s;
+    }
+    .bacteria-count.huge {
+      font-size: 1.6rem;
+    }
+
     .graph-container {
       width: 340px;
+      display: flex;
+      flex-direction: column;
     }
     .graph-title {
       font-size: 0.75rem;
@@ -310,28 +329,34 @@
 <h1>The Exponential Growth Trap</h1>
 <p class="subtitle">Why we always react too late</p>
 
-<div class="percent-box" id="percentBox">
-  <span class="stats">TOTAL CAPACITY FILLED</span>
-  <span id="percentLabel" class="percent-value">0%</span>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
+  <div class="percent-box" id="percentBox">
+    <span class="stats">TOTAL CAPACITY FILLED</span>
+    <span id="percentLabel" class="percent-value">0%</span>
+  </div>
+  <div class="percent-box bacteria-count-box" id="bacteriaBox">
+    <span class="stats">BACTERIA COUNT</span>
+    <span id="bacteriaLabel" class="bacteria-count">1</span>
+  </div>
 </div>
 
 <div class="layout">
   <div class="jar-container glass">
     <div class="jar-grid" id="jarGrid">
       <div class="jar" id="jar0">
-        <canvas class="bacteria-canvas" id="canvas0" width="70" height="130"></canvas>
+        <canvas class="bacteria-canvas" id="canvas0" width="90" height="200"></canvas>
         <div id="fill0" class="fill"></div>
       </div>
       <div class="jar hidden" id="jar1">
-        <canvas class="bacteria-canvas" id="canvas1" width="70" height="130"></canvas>
+        <canvas class="bacteria-canvas" id="canvas1" width="90" height="200"></canvas>
         <div id="fill1" class="fill"></div>
       </div>
       <div class="jar hidden" id="jar2">
-        <canvas class="bacteria-canvas" id="canvas2" width="70" height="130"></canvas>
+        <canvas class="bacteria-canvas" id="canvas2" width="90" height="200"></canvas>
         <div id="fill2" class="fill"></div>
       </div>
       <div class="jar hidden" id="jar3">
-        <canvas class="bacteria-canvas" id="canvas3" width="70" height="130"></canvas>
+        <canvas class="bacteria-canvas" id="canvas3" width="90" height="200"></canvas>
         <div id="fill3" class="fill"></div>
       </div>
     </div>
@@ -342,7 +367,7 @@
 
   <div class="graph-container glass">
     <div class="graph-title">Growth Curve</div>
-    <svg id="graph" width="300" height="150" viewBox="0 0 300 150">
+    <svg id="graph" width="300" height="220" viewBox="0 0 300 220">
       <defs>
         <linearGradient id="graphGradient" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#ef4444" stop-opacity="0.4"/>
@@ -350,16 +375,16 @@
         </linearGradient>
       </defs>
       <!-- Grid lines -->
-      <line class="graph-grid" x1="0" y1="37.5" x2="300" y2="37.5"/>
-      <line class="graph-grid" x1="0" y1="75" x2="300" y2="75"/>
-      <line class="graph-grid" x1="0" y1="112.5" x2="300" y2="112.5"/>
+      <line class="graph-grid" x1="0" y1="55" x2="300" y2="55"/>
+      <line class="graph-grid" x1="0" y1="110" x2="300" y2="110"/>
+      <line class="graph-grid" x1="0" y1="165" x2="300" y2="165"/>
       <line class="graph-grid" x1="75" y1="0" x2="75" y2="150"/>
       <line class="graph-grid" x1="150" y1="0" x2="150" y2="150"/>
       <line class="graph-grid" x1="225" y1="0" x2="225" y2="150"/>
       <!-- Data -->
-      <path id="curveFill" class="graph-fill" d="M 0 150"/>
-      <path id="curve" class="graph-path" d="M 0 150"/>
-      <circle id="marker" class="data-point" cx="0" cy="150" r="5"/>
+      <path id="curveFill" class="graph-fill" d="M 0 220"/>
+      <path id="curve" class="graph-path" d="M 0 220"/>
+      <circle id="marker" class="data-point" cx="0" cy="220" r="5"/>
     </svg>
     <div class="graph-labels">
       <span>0 min</span><span>15</span><span>30</span><span>45</span><span>60</span>
@@ -373,7 +398,7 @@
     <input type="range" id="timeSlider" min="0" max="60" value="0">
     <div class="milestone-markers" id="milestones"></div>
   </div>
-  <div id="message" class="message">Slide to start the clock.</div>
+  <div id="message" class="message" style="margin-top: 16px;">Slide to start the clock.</div>
   <div class="btn-row">
     <button id="playBtn" class="secondary">Auto-play</button>
     <button id="addJarsBtn">We found 3 more jars!</button>
@@ -392,6 +417,7 @@
   const btn = document.getElementById('addJarsBtn');
   const playBtn = document.getElementById('playBtn');
   const insight = document.getElementById('insight');
+  const bacteriaLabel = document.getElementById('bacteriaLabel');
 
   const jarEls = [
     document.getElementById('jar0'),
@@ -537,12 +563,26 @@
     60: "Game over. The last 3 minutes filled 87.5% of all capacity.",
   };
 
+  function formatBacteriaCount(n) {
+    if (n >= 1e15) return (n / 1e15).toFixed(1) + ' quadrillion';
+    if (n >= 1e12) return (n / 1e12).toFixed(1) + ' trillion';
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + ' billion';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + ' million';
+    if (n >= 1e3) return n.toLocaleString();
+    return n.toString();
+  }
+
   function updateUI(t) {
     t = parseInt(t);
     timeLabel.innerText = t;
 
     let volume = Math.pow(2, t - 60);
     let percentOfTotal = (volume / maxJars) * 100;
+
+    // Bacteria count: 2^t (starts at 1 bacterium at t=0)
+    let bacteriaCount = Math.pow(2, t);
+    bacteriaLabel.innerText = formatBacteriaCount(bacteriaCount);
+    bacteriaLabel.className = 'bacteria-count' + (t >= 40 ? ' huge' : '');
 
     // Format percentage
     if (percentOfTotal < 0.001 && percentOfTotal > 0) {
@@ -577,12 +617,12 @@
 
     // Update Graph
     const maxT = parseInt(slider.max);
-    let points = "M 0 150";
-    let fillPoints = "M 0 150";
+    let points = "M 0 220";
+    let fillPoints = "M 0 220";
     for (let i = 0; i <= t; i++) {
       let x = (i / maxT) * 300;
       let vol = Math.pow(2, i - 60);
-      let y = 150 - Math.min(vol, maxJars) / maxJars * 150;
+      let y = 220 - Math.min(vol, maxJars) / maxJars * 220;
       points += ` L ${x} ${y}`;
       fillPoints += ` L ${x} ${y}`;
       if (i === t) {
@@ -591,7 +631,7 @@
       }
     }
     let lastX = (t / maxT) * 300;
-    fillPoints += ` L ${lastX} 150 Z`;
+    fillPoints += ` L ${lastX} 220 Z`;
     curve.setAttribute('d', points);
     curveFill.setAttribute('d', fillPoints);
 
