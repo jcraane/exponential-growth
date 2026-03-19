@@ -279,6 +279,15 @@
       box-shadow: none;
     }
     button.playing { background: var(--danger-color); }
+    button.continue {
+      background: var(--bacteria-color);
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+      animation: pulse-continue 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-continue {
+      0%, 100% { box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3); }
+      50% { box-shadow: 0 4px 24px rgba(34, 197, 94, 0.6); }
+    }
 
     .hidden { display: none; }
 
@@ -441,6 +450,10 @@
   let maxJars = 1;
   let playing = false;
   let playInterval = null;
+  let pausedAtBreakpoint = false;
+
+  // Minutes where auto-play pauses for the user to absorb the info
+  const breakpoints = new Set([30, 50, 55, 58, 59, 60, 61, 62]);
 
   // Build milestone markers
   function buildMilestones() {
@@ -521,35 +534,63 @@
     updateUI(parseInt(slider.value));
   };
 
-  // Auto-play
+  // Auto-play with breakpoints
   playBtn.onclick = () => {
+    if (pausedAtBreakpoint) {
+      // Resume from breakpoint
+      pausedAtBreakpoint = false;
+      startPlay();
+      return;
+    }
     if (playing) {
       stopPlay();
     } else {
-      playing = true;
-      playBtn.textContent = 'Pause';
-      playBtn.classList.add('playing');
-      playBtn.classList.remove('secondary');
       if (parseInt(slider.value) >= parseInt(slider.max)) slider.value = 0;
-      playInterval = setInterval(() => {
-        let v = parseInt(slider.value);
-        if (v >= parseInt(slider.max)) { stopPlay(); return; }
-        slider.value = v + 1;
-        updateUI(v + 1);
-      }, 400);
+      startPlay();
     }
   };
 
+  function startPlay() {
+    playing = true;
+    pausedAtBreakpoint = false;
+    playBtn.textContent = 'Pause';
+    playBtn.classList.add('playing');
+    playBtn.classList.remove('secondary');
+    playInterval = setInterval(() => {
+      let v = parseInt(slider.value);
+      if (v >= parseInt(slider.max)) { stopPlay(); return; }
+      v += 1;
+      slider.value = v;
+      updateUI(v);
+      // Pause at breakpoints
+      if (breakpoints.has(v)) {
+        pauseAtBreakpoint();
+      }
+    }, 400);
+  }
+
+  function pauseAtBreakpoint() {
+    clearInterval(playInterval);
+    playInterval = null;
+    playing = false;
+    pausedAtBreakpoint = true;
+    playBtn.textContent = 'Continue';
+    playBtn.classList.remove('playing');
+    playBtn.classList.add('continue');
+  }
+
   function stopPlay() {
     playing = false;
+    pausedAtBreakpoint = false;
     clearInterval(playInterval);
+    playInterval = null;
     playBtn.textContent = 'Auto-play';
-    playBtn.classList.remove('playing');
+    playBtn.classList.remove('playing', 'continue');
     playBtn.classList.add('secondary');
   }
 
   slider.oninput = function() {
-    if (playing) stopPlay();
+    if (playing || pausedAtBreakpoint) stopPlay();
     updateUI(parseInt(this.value));
   };
 
